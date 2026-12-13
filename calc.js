@@ -121,7 +121,7 @@
       if (x.類別 === '餐飲') o.餐費 += x.金額; else o.其他 += x.金額;
       o.項.push(x);
     }
-    for (const o of days) { o.餐費 = Math.round(o.餐費); o.其他 = Math.round(o.其他); o.合計 = o.餐費 + o.其他; o.項.sort((a, b) => b.金額 - a.金額); }
+    for (const o of days) { o.原始合計 = o.餐費 + o.其他; o.餐費 = Math.round(o.餐費); o.其他 = Math.round(o.其他); o.合計 = o.餐費 + o.其他; o.項.sort((a, b) => b.金額 - a.金額); }
     return days;
   }
 
@@ -129,9 +129,10 @@
     const m = new Map();
     for (const x of days) {
       const w = m.get(x.週一) || { 週一: x.週一, 週日: addDays(x.週一, 6), 已花: 0, 額度: CONFIG.每週額度 };
-      w.已花 += x.合計; m.set(x.週一, w);
+      w.已花 += x.原始合計; m.set(x.週一, w);
     }
-    return [...m.values()];
+    // 先加總再四捨五入，和「本週額度」的數字一致
+    return [...m.values()].map((w) => ({ ...w, 已花: Math.round(w.已花) }));
   }
 
   function 本月(d, today) {
