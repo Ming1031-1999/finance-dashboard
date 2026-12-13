@@ -54,6 +54,8 @@ td { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; 
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
 tr:last-child td { border-bottom: 0; }
 details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin-top: 12px; }
+.hbars details summary { list-style: none; display: block; margin-top: 0; }
+.hbars details summary::-webkit-details-marker { display: none; }
 .hbars { margin-top: 12px; display: grid; gap: 8px; }
 .hb { display: grid; grid-template-columns: 5.5em 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
 .hb .t { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
@@ -202,7 +204,7 @@ footer ul { padding-left: 18px; }
   </main>
 </div>
 
-<script src="calc.js"></script>
+<script src="calc.js?v=2"></script>
 <script>
 (function () {
   'use strict';
