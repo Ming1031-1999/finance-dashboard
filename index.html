@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="財務儀表板">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<title>財務儀表板</title>
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --fg: #1d1e20; --muted: #6b6d72; --line: #e6e4de;
+  --accent: #2f6f5e; --meal: #d98b3a; --other: #4a7fb5; --bad: #c0392b; --good: #2f6f5e; --track: #ecebe6;
+  --radius: 16px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16171a; --card: #1f2024; --fg: #ececec; --muted: #9a9ca3; --line: #2e3036;
+    --accent: #6cc3a7; --meal: #e9a35b; --other: #79a8d9; --bad: #ef6b5b; --good: #6cc3a7; --track: #2b2d33;
+    --shadow: none; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: .02em; }
+.stamp { color: var(--muted); font-size: 12px; text-align: right; }
+.stamp button { margin-left: 6px; }
+.lede { color: var(--muted); margin: 0 0 18px; }
+.lede b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } .span2 { grid-column: span 2; } }
+.card { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); border: 1px solid var(--line); min-width: 0; }
+.card h2 { font-size: 16px; margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.big { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.big small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.bar { height: 10px; background: var(--track); border-radius: 99px; overflow: hidden; margin: 10px 0 14px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.bar.over i { background: var(--bad); }
+dl.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.bad { color: var(--bad) !important; }
+.good { color: var(--good); }
+.note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+td { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
+tr:last-child td { border-bottom: 0; }
+details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin-top: 12px; }
+.hbars { margin-top: 12px; display: grid; gap: 8px; }
+.hb { display: grid; grid-template-columns: 5.5em 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.hb .t { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.hb .t i { display: block; height: 100%; background: var(--other); border-radius: 99px; }
+.hb .v { font-variant-numeric: tabular-nums; text-align: right; min-width: 4.5em; }
+.hb .k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.wknav span { font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+button { font: inherit; font-size: 13px; color: var(--fg); background: var(--track); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+button.primary { background: var(--accent); color: #fff; font-size: 15px; padding: 10px 18px; }
+.chart { width: 100%; height: 190px; display: block; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.chart .col { cursor: pointer; }
+.legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; margin-top: 6px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.dayitems { margin-top: 10px; }
+.dayitems h3 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; }
+.dayitems ul { list-style: none; padding: 0; margin: 0; }
+.dayitems li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.dayitems li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { font-size: 11px; color: var(--accent); margin-left: 4px; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--track); color: var(--muted); margin-left: 6px; }
+#setup { max-width: 440px; margin: 12vh auto 0; }
+#setup input { width: 100%; font: inherit; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); margin: 10px 0 12px; }
+.err { color: var(--bad); font-size: 13px; }
+.skel { color: var(--muted); }
+footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+footer ul { padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="setup" class="card" hidden>
+    <h2>第一次使用：輸入連線碼</h2>
+    <p class="sub">連線碼只會存在這台裝置的瀏覽器裡，不會上傳到 GitHub。每台手機或電腦輸入一次就好。</p>
+    <form id="setupForm" autocomplete="off">
+      <input id="connInput" type="password" placeholder="貼上連線碼" spellcheck="false" autocapitalize="off" required>
+      <button class="primary" type="submit">連線</button>
+    </form>
+    <p class="err" id="setupErr"></p>
+  </section>
+
+  <main id="app" hidden>
+    <header>
+      <h1>財務儀表板</h1>
+      <div class="stamp"><span id="stamp">讀取中…</span><button id="reload" type="button">重新整理</button></div>
+    </header>
+    <p class="lede" id="lede">讀取中…</p>
+    <p class="err" id="loadErr"></p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>本週額度</h2>
+        <p class="sub" id="wRange">—</p>
+        <div class="big"><span id="wSpent">—</span> <small>/ <span id="wBudget">—</span></small></div>
+        <div class="bar" id="wBarWrap"><i id="wBar" style="width:0"></i></div>
+        <dl class="kv">
+          <dt>還能花</dt><dd id="wLeft">—</dd>
+          <dt>平均每天還能花</dt><dd id="wPerDay">—</dd>
+          <dt>本週餐費</dt><dd id="wMeal">—</dd>
+          <dt>今天餐費</dt><dd id="wToday">—</dd>
+          <dt>餐費以外</dt><dd id="wOther">—</dd>
+        </dl>
+        <div id="wCats"></div>
+        <p class="note">不算油錢、eTag、訂閱、房租水電電信和代墊；共同帳的花費算一半。</p>
+      </section>
+
+      <section class="card">
+        <h2>每週每天花多少</h2>
+        <div class="wknav">
+          <button type="button" id="prevW" aria-label="上一週">‹ 上週</button>
+          <span id="wkLabel">—</span>
+          <button type="button" id="nextW" aria-label="下一週">下週 ›</button>
+        </div>
+        <svg class="chart" id="chart" viewBox="0 0 350 190" preserveAspectRatio="none" role="img"></svg>
+        <div class="legend"><span><i style="background:var(--meal)"></i>餐費</span><span><i style="background:var(--other)"></i>其他</span><span>虛線：平均每天的額度</span></div>
+        <div class="dayitems" id="dayItems"></div>
+      </section>
+
+      <section class="card">
+        <h2>錢在哪裡</h2>
+        <p class="sub">表上目前的餘額</p>
+        <dl class="kv">
+          <dt>我的帳戶合計</dt><dd id="mCash">—</dd>
+          <dt>信用卡待繳</dt><dd id="mCards">—</dd>
+          <dt>扣掉卡費後</dt><dd id="mNet">—</dd>
+          <dt>共同帳公積金</dt><dd id="mShared">—</dd>
+          <dt>共同帳還欠我（代墊）</dt><dd id="mAdv">—</dd>
+          <dt>下次發薪</dt><dd id="mPay">—</dd>
+        </dl>
+        <details>
+          <summary>各帳戶和各張卡</summary>
+          <table><thead><tr><th>帳戶</th><th class="n">餘額</th></tr></thead><tbody id="acctRows"></tbody></table>
+          <table><thead><tr><th>信用卡</th><th class="n">待繳</th></tr></thead><tbody id="cardRows"></tbody></table>
+          <table><thead><tr><th>共同帳</th><th class="n">餘額</th></tr></thead><tbody id="sharedRows"></tbody></table>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span id="moTitle">—</span> 月到今天花了多少</h2>
+        <p class="sub">私帳加共同帳的一半，不算代墊</p>
+        <div class="big" id="moTotal">—</div>
+        <dl class="kv">
+          <dt>其中固定支出</dt><dd id="moFixed">—</dd>
+          <dt>本月收入（私帳，不含代墊還款）</dt><dd id="moInc">—</dd>
+        </dl>
+        <div class="hbars" id="moCats"></div>
+      </section>
+
+      <section class="card">
+        <h2>信用卡分期</h2>
+        <p class="sub">還沒繳完的分期</p>
+        <div class="big"><span id="iMonth">—</span> <small>每月</small></div>
+        <div class="bar"><i id="iBar" style="width:0"></i></div>
+        <dl class="kv">
+          <dt>已還</dt><dd id="iPct">—</dd>
+          <dt>剩餘總額</dt><dd id="iLeft">—</dd>
+          <dt>全部還清（估）</dt><dd id="iEnd">—</dd>
+        </dl>
+        <table><thead><tr><th>分期</th><th>進度</th><th class="n">剩餘</th></tr></thead><tbody id="instRows"></tbody></table>
+      </section>
+
+      <section class="card">
+        <h2>訂閱</h2>
+        <p class="sub">年繳的除以 12 算，含國外交易手續費</p>
+        <div class="big"><span id="sMonth">—</span> <small>每月平均，共 <span id="sN">—</span> 項</small></div>
+        <table><thead><tr><th>30 天內續訂</th><th>日期</th><th class="n">金額</th></tr></thead><tbody id="subRows"></tbody></table>
+      </section>
+    </div>
+
+    <footer>
+      <details>
+        <summary>這些數字怎麼算</summary>
+        <ul>
+          <li>每週額度 8,325 是每月 36,866（轉進共同帳的 21,000 加上可自由花的 15,866）× 7 ÷ 31；餐費每天 700。</li>
+          <li>算進額度的是私帳的支出，加上共同帳支出的一半。不算的有：油錢、eTag、過路費、訂閱、房租、水電、電信（看備註判斷），以及類別是「代墊」的私帳支出。</li>
+          <li>代墊的錢在共同帳記成「汯洺代墊」，所以會在共同帳那邊算一半。</li>
+          <li>分期每月金額是分期總金額 ÷ 總期數，只算還沒繳完的。</li>
+          <li>每次打開或按「重新整理」，都會重新讀三份試算表。</li>
+        </ul>
+      </details>
+      <p><button type="button" id="logout">在這台裝置登出</button></p>
+    </footer>
+  </main>
+</div>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  'use strict';
+  const KEY = 'fd_conn', CACHE = 'fd_cache';
+  const $ = (id) => document.getElementById(id);
+  const F = (n) => (Math.round(n) < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('en-US');
+  const md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+
+  // 連線碼格式：<部署 ID>:<存取碼>
+  function parseConn(s) {
+    const t = String(s || '').trim();
+    const i = t.lastIndexOf(':');
+    if (i < 10) return null;
+    const id = t.slice(0, i).trim(), token = t.slice(i + 1).trim();
+    if (!/^[\w-]{20,}$/.test(id) || !/^[\w-]{8,}$/.test(token)) return null;
+    return { id, token };
+  }
+
+  // 一次性設定連結：#c=<連線碼>，存好後馬上從網址列拿掉
+  if (location.hash.startsWith('#c=')) {
+    const c = parseConn(decodeURIComponent(location.hash.slice(3)));
+    if (c) store.set(KEY, JSON.stringify(c));
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  let conn = null;
+  try { conn = JSON.parse(store.get(KEY) || 'null'); } catch (e) { conn = null; }
+
+  function showSetup(msg) {
+    $('app').hidden = true; $('setup').hidden = false;
+    $('setupErr').textContent = msg || '';
+  }
+
+  $('setupForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = parseConn($('connInput').value);
+    if (!c) { $('setupErr').textContent = '連線碼格式不對，請整段貼上。'; return; }
+    conn = c; store.set(KEY, JSON.stringify(c)); $('connInput').value = '';
+    start();
+  });
+  $('logout').addEventListener('click', () => { store.del(KEY); store.del(CACHE); conn = null; showSetup('已登出。'); });
+  $('reload').addEventListener('click', () => load());
+
+  async function fetchData() {
+    const url = 'https://script.google.com/macros/s/' + encodeURIComponent(conn.id) + '/exec?token=' + encodeURIComponent(conn.token);
+    const r = await fetch(url, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+    const j = await r.json();
+    if (j.status !== 'success') throw new Error(j.message === 'unauthorized' ? 'unauthorized' : (j.message || '讀取失敗'));
+    return j;
+  }
+
+  let state = null, weekIdx = -1, dayIdx = -1;
+
+  async function load() {
+    $('reload').disabled = true; $('loadErr').textContent = '';
+    $('stamp').textContent = '讀取中…';
+    try {
+      const j = await fetchData();
+      store.set(CACHE, JSON.stringify(j));
+      render(j, false);
+    } catch (e) {
+      if (String(e.message) === 'unauthorized') { store.del(KEY); store.del(CACHE); showSetup('連線碼不對或已更換，請重新輸入。'); return; }
+      $('loadErr').textContent = '讀不到最新資料（' + (e.message || e) + '），下面顯示的是上次的數字。';
+      const c = store.get(CACHE);
+      if (c) render(JSON.parse(c), true); else $('stamp').textContent = '沒有資料';
+    } finally { $('reload').disabled = false; }
+  }
+
+  function render(j, stale) {
+    state = FD.compute(j.data);
+    $('stamp').textContent = (stale ? '上次更新 ' : '更新於 ') + j.at.slice(5, 16).replace('-', '/');
+    const w = state.本週;
+    $('lede').innerHTML = '本週已花 <b>' + F(w.已花) + '</b>（額度的 <b>' + w.已花比例 + '%</b>），還剩 <b>' + F(w.還能花) +
+      '</b>，這週還有 <b>' + w.剩幾天 + '</b> 天。';
+    $('wRange').textContent = md(w.週一) + ' 到 ' + md(w.週日) + '（週一到週日）';
+    $('wSpent').textContent = F(w.已花); $('wBudget').textContent = F(w.額度);
+    $('wBar').style.width = Math.min(100, w.已花比例) + '%';
+    $('wBarWrap').classList.toggle('over', w.已花 > w.額度);
+    $('wLeft').textContent = F(w.還能花); $('wLeft').classList.toggle('bad', w.還能花 < 0);
+    $('wPerDay').textContent = F(w.每天還能花);
+    $('wMeal').textContent = F(w.餐費) + ' / ' + F(w.餐費額度); $('wMeal').classList.toggle('bad', w.餐費 > w.餐費額度);
+    $('wToday').textContent = F(w.今天餐費) + ' / ' + F(w.每天餐費); $('wToday').classList.toggle('bad', w.今天餐費 > w.每天餐費);
+    $('wOther').textContent = F(w.其他);
+    const wc = $('wCats'); wc.innerHTML = '';
+    if (w.其他類別.length) {
+      const max = Math.max(...w.其他類別.map((c) => c.金額)) || 1;
+      const box = document.createElement('div'); box.className = 'hbars';
+      for (const c of w.其他類別) {
+        const det = document.createElement('details');
+        const sum = document.createElement('summary'); sum.style.color = 'var(--fg)';
+        sum.append(hbar(c.類別, c.金額, max));
+        det.append(sum, itemList(c.項));
+        box.append(det);
+      }
+      wc.append(box);
+    }
+
+    if (weekIdx < 0 || weekIdx >= state.每週.length) weekIdx = state.每週.length - 1;
+    drawWeek();
+
+    const m = state.錢;
+    $('mCash').textContent = F(m.帳戶合計); $('mCards').textContent = F(m.卡費待繳);
+    $('mNet').textContent = F(m.扣掉卡費後); $('mNet').classList.toggle('bad', m.扣掉卡費後 < 0);
+    $('mShared').textContent = F(m.公積金); $('mAdv').textContent = F(m.代墊未還);
+    $('mPay').textContent = m.下次發薪 + '（還有 ' + m.距發薪天數 + ' 天）';
+    rows($('acctRows'), m.帳戶.map((r) => [r['帳戶名稱'], F(r['目前及時餘額'])]));
+    rows($('cardRows'), m.信用卡.map((r) => [r['信用卡名稱'], F(r['目前待繳卡費'])]));
+    rows($('sharedRows'), m.共同帳戶.map((r) => [r['共同帳戶名稱'], F(r['目前剩餘公積金'])]));
+
+    const mo = state.本月;
+    $('moTitle').textContent = mo.月份; $('moTotal').textContent = F(mo.我的花費);
+    $('moFixed').textContent = F(mo.固定支出); $('moInc').textContent = F(mo.本月收入);
+    const mc = $('moCats'); mc.innerHTML = '';
+    const mmax = Math.max(1, ...mo.類別.map((c) => c.金額));
+    for (const c of mo.類別) mc.append(hbar(c.類別, c.金額, mmax, c.占比 + '%'));
+
+    const i = state.分期;
+    $('iMonth').textContent = F(i.每月分期); $('iBar').style.width = Math.min(100, i.已還比例) + '%';
+    $('iPct').textContent = i.已還比例 + '%'; $('iLeft').textContent = F(i.剩餘總額); $('iEnd').textContent = i.全部還清;
+    rows($('instRows'), i.明細.map((r) => [r['分期項目名稱'], r['總已還期數'] + '/' + r['總期數'], F(r['剩餘還款金額'])]), [false, false, true]);
+
+    const s = state.訂閱;
+    $('sMonth').textContent = F(s.月均合計); $('sN').textContent = s.項數;
+    rows($('subRows'), s.近期.length ? s.近期.map((r) => [r.服務, md(r.下次續訂) + '（' + r.天數 + ' 天）', F(r.費用)]) : [['30 天內沒有續訂', '', '']], [false, false, true]);
+
+    $('setup').hidden = true; $('app').hidden = false;
+  }
+
+  function hbar(k, v, max, extra) {
+    const row = document.createElement('div'); row.className = 'hb';
+    const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    const t = document.createElement('span'); t.className = 't';
+    const i = document.createElement('i'); i.style.width = Math.max(2, v / max * 100) + '%'; t.append(i);
+    const b = document.createElement('span'); b.className = 'v'; b.textContent = F(v) + (extra ? '　' + extra : '');
+    row.append(a, t, b); return row;
+  }
+
+  function itemList(items) {
+    const ul = document.createElement('ul');
+    ul.style.cssText = 'list-style:none;padding:0 0 0 6px;margin:4px 0 6px;font-size:13px;color:var(--muted)';
+    for (const x of items) {
+      const li = document.createElement('li'); li.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:2px 0';
+      const a = document.createElement('span'); a.textContent = md(x.日期) + ' ' + x.備註;
+      if (x.共同) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '共同½'; a.append(tg); }
+      const b = document.createElement('span'); b.textContent = F(x.金額); b.style.fontVariantNumeric = 'tabular-nums';
+      li.append(a, b); ul.append(li);
+    }
+    return ul;
+  }
+
+  function rows(tbody, data, numCols) {
+    tbody.innerHTML = '';
+    for (const r of data) {
+      const tr = document.createElement('tr');
+      r.forEach((v, k) => {
+        const td = document.createElement('td'); td.textContent = v;
+        if (numCols ? numCols[k] : k === r.length - 1) td.className = 'n';
+        tr.append(td);
+      });
+      tbody.append(tr);
+    }
+  }
+
+  $('prevW').addEventListener('click', () => { if (weekIdx > 0) { weekIdx--; dayIdx = -1; drawWeek(); } });
+  $('nextW').addEventListener('click', () => { if (weekIdx < state.每週.length - 1) { weekIdx++; dayIdx = -1; drawWeek(); } });
+
+  function drawWeek() {
+    const wk = state.每週[weekIdx];
+    const isThis = weekIdx === state.每週.length - 1;
+    $('wkLabel').innerHTML = '';
+    const lab = document.createElement('span');
+    lab.textContent = md(wk.週一) + ' 到 ' + md(wk.週日) + (isThis ? '（這週）' : '') + ' · 已花 ';
+    const b = document.createElement('b'); b.textContent = F(wk.已花); if (wk.已花 > wk.額度) b.className = 'bad';
+    lab.append(b, document.createTextNode(' / ' + F(wk.額度)));
+    $('wkLabel').append(lab);
+    $('prevW').disabled = weekIdx === 0; $('nextW').disabled = isThis;
+
+    const days = state.每天.filter((d) => d.週一 === wk.週一);
+    if (dayIdx < 0) { const t = days.findIndex((d) => d.日期 === state.today); dayIdx = t >= 0 ? t : days.length - 1; }
+    const svg = $('chart'); svg.innerHTML = '';
+    const W = 350, H = 190, top = 14, bottom = 22, left = 4, right = 4;
+    const perDay = wk.額度 / 7;
+    const max = Math.max(perDay * 1.25, ...days.map((d) => d.合計)) || 1;
+    const y = (v) => H - bottom - (v / max) * (H - top - bottom);
+    const slot = (W - left - right) / 7, bw = slot * 0.58;
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    days.forEach((d, i) => {
+      const x = left + slot * i + (slot - bw) / 2;
+      const g = el('g', { class: 'col' });
+      g.append(el('rect', { x: left + slot * i, y: 0, width: slot, height: H, fill: i === dayIdx ? 'var(--track)' : 'transparent', rx: 8 }));
+      const hm = (d.餐費 / max) * (H - top - bottom), ho = (d.其他 / max) * (H - top - bottom);
+      if (d.餐費 > 0) g.append(el('rect', { x, y: y(d.餐費), width: bw, height: Math.max(1, hm), fill: 'var(--meal)', rx: 3 }));
+      if (d.其他 > 0) g.append(el('rect', { x, y: y(d.合計), width: bw, height: Math.max(1, ho), fill: 'var(--other)', rx: 3 }));
+      const t = el('text', { x: left + slot * i + slot / 2, y: H - 6, 'text-anchor': 'middle' });
+      t.textContent = d.星期 + (d.日期 === state.today ? '•' : '');
+      g.append(t);
+      if (d.合計 > 0) {
+        const v = el('text', { x: left + slot * i + slot / 2, y: y(d.合計) - 4, 'text-anchor': 'middle' });
+        v.textContent = F(d.合計); g.append(v);
+      }
+      g.addEventListener('click', () => { dayIdx = i; drawWeek(); });
+      svg.append(g);
+    });
+    svg.append(el('line', { x1: left, x2: W - right, y1: y(perDay), y2: y(perDay), stroke: 'var(--muted)', 'stroke-dasharray': '4 4', 'stroke-width': 1 }));
+    svg.setAttribute('aria-label', days.map((d) => '週' + d.星期 + ' ' + F(d.合計)).join('，'));
+
+    const d = days[dayIdx];
+    const box = $('dayItems'); box.innerHTML = '';
+    const h = document.createElement('h3');
+    const a = document.createElement('span'); a.textContent = md(d.日期) + ' 週' + d.星期;
+    const s = document.createElement('span'); s.textContent = '餐費 ' + F(d.餐費) + ' · 其他 ' + F(d.其他);
+    s.style.fontWeight = '400'; s.style.color = 'var(--muted)';
+    h.append(a, s); box.append(h);
+    if (!d.項.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '這天沒有算進額度的花費。'; box.append(p); }
+    else box.append(itemList(d.項));
+  }
+
+  function start() {
+    if (!conn) { showSetup(); return; }
+    const c = store.get(CACHE);
+    if (c) { try { render(JSON.parse(c), true); } catch (e) {} }
+    else { $('setup').hidden = true; $('app').hidden = false; }
+    load();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
