@@ -110,19 +110,21 @@ footer ul { padding-left: 18px; }
 
     <div class="grid">
       <section class="card">
-        <h2>本週額度</h2>
+        <h2>我的錢包・本週</h2>
         <p class="sub" id="wRange">—</p>
         <div class="big"><span id="wSpent">—</span> <small>/ <span id="wBudget">—</span></small></div>
         <div class="bar" id="wBarWrap"><i id="wBar" style="width:0"></i></div>
         <dl class="kv">
           <dt>還能花</dt><dd id="wLeft">—</dd>
           <dt>平均每天還能花</dt><dd id="wPerDay">—</dd>
-          <dt>本週餐費</dt><dd id="wMeal">—</dd>
-          <dt>今天餐費</dt><dd id="wToday">—</dd>
-          <dt>餐費以外</dt><dd id="wOther">—</dd>
+          <dt>今天花了</dt><dd id="wToday">—</dd>
         </dl>
         <div id="wCats"></div>
-        <p class="note">不算油錢、eTag、訂閱、房租水電電信和代墊；共同帳的花費算一半。</p>
+        <p class="note">私帳的花費，每月 15,866 換算成每週。不算油錢、eTag、訂閱、房租水電電信、代墊和轉進共同帳的錢。</p>
+        <h2 style="margin-top:18px">共同錢包・本週</h2>
+        <div class="big" style="font-size:24px"><span id="wShared">—</span></div>
+        <div id="wSharedCats"></div>
+        <p class="note">共同帳的所有支出，全額計算，不分誰花的。</p>
       </section>
 
       <section class="card">
@@ -133,7 +135,7 @@ footer ul { padding-left: 18px; }
           <button type="button" id="nextW" aria-label="下一週">下週 ›</button>
         </div>
         <svg class="chart" id="chart" viewBox="0 0 350 190" preserveAspectRatio="none" role="img"></svg>
-        <div class="legend"><span><i style="background:var(--meal)"></i>餐費</span><span><i style="background:var(--other)"></i>其他</span><span>虛線：平均每天的額度</span></div>
+        <div class="legend"><span><i style="background:var(--other)"></i>我的錢包</span><span><i style="background:var(--meal)"></i>共同錢包</span><span>虛線：我的錢包每天的額度</span></div>
         <div class="dayitems" id="dayItems"></div>
       </section>
 
@@ -144,7 +146,7 @@ footer ul { padding-left: 18px; }
           <dt>我的帳戶合計</dt><dd id="mCash">—</dd>
           <dt>信用卡待繳</dt><dd id="mCards">—</dd>
           <dt>扣掉卡費後</dt><dd id="mNet">—</dd>
-          <dt>共同帳公積金</dt><dd id="mShared">—</dd>
+          <dt>共同錢包目前可用</dt><dd id="mShared">—</dd>
           <dt>共同帳還欠我（代墊）</dt><dd id="mAdv">—</dd>
           <dt>下次發薪</dt><dd id="mPay">—</dd>
         </dl>
@@ -157,14 +159,20 @@ footer ul { padding-left: 18px; }
       </section>
 
       <section class="card">
-        <h2><span id="moTitle">—</span> 月到今天花了多少</h2>
-        <p class="sub">私帳加共同帳的一半，不算代墊</p>
-        <div class="big" id="moTotal">—</div>
+        <h2><span id="moTitle">—</span> 月到今天</h2>
+        <p class="sub">我的錢包（私帳，不算代墊和轉進共同帳的錢）</p>
+        <div class="big"><span id="moTotal">—</span> <small>/ <span id="moBudget">—</span></small></div>
         <dl class="kv">
           <dt>其中固定支出</dt><dd id="moFixed">—</dd>
-          <dt>本月收入（私帳，不含代墊還款）</dt><dd id="moInc">—</dd>
+          <dt>本月收入（不含代墊還款）</dt><dd id="moInc">—</dd>
         </dl>
         <div class="hbars" id="moCats"></div>
+        <p class="sub" style="margin-top:18px">共同錢包（以實際匯入計算）</p>
+        <dl class="kv">
+          <dt>本月匯入</dt><dd id="moSIn">—</dd>
+          <dt>本月共同支出</dt><dd id="moSOut">—</dd>
+        </dl>
+        <div class="hbars" id="moSCats"></div>
       </section>
 
       <section class="card">
@@ -192,9 +200,10 @@ footer ul { padding-left: 18px; }
       <details>
         <summary>這些數字怎麼算</summary>
         <ul>
-          <li>每週額度 8,325 是每月 36,866（轉進共同帳的 21,000 加上可自由花的 15,866）× 7 ÷ 31；餐費每天 700。</li>
-          <li>算進額度的是私帳的支出，加上共同帳支出的一半。不算的有：油錢、eTag、過路費、訂閱、房租、水電、電信（看備註判斷），以及類別是「代墊」的私帳支出。</li>
-          <li>代墊的錢在共同帳記成「汯洺代墊」，所以會在共同帳那邊算一半。</li>
+          <li>分成兩個錢包：「我的錢包」是私帳的花費，每月預算 15,866（每週 = 15,866 × 7 ÷ 31）；「共同錢包」是共同帳的所有支出，全額計算，不分誰花的。</li>
+          <li>我的錢包不算：油錢、eTag、過路費、訂閱、房租、水電、電信（看備註判斷），以及類別是「代墊」「轉入共同帳戶」的私帳紀錄。</li>
+          <li>共同錢包的可用金額是共同帳戶加共同現金的實際餘額；每次匯錢進共同帳都要記一筆，本月匯入才會準。</li>
+          <li>代墊的錢在共同帳記成「汯洺代墊」，算進共同錢包。</li>
           <li>分期每月金額是分期總金額 ÷ 總期數，只算還沒繳完的。</li>
           <li>每次打開或按「重新整理」，都會重新讀三份試算表。</li>
         </ul>
@@ -204,7 +213,7 @@ footer ul { padding-left: 18px; }
   </main>
 </div>
 
-<script src="calc.js?v=2"></script>
+<script src="calc.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -282,30 +291,18 @@ footer ul { padding-left: 18px; }
     state = FD.compute(j.data);
     $('stamp').textContent = (stale ? '上次更新 ' : '更新於 ') + j.at.slice(5, 16).replace('-', '/');
     const w = state.本週;
-    $('lede').innerHTML = '本週已花 <b>' + F(w.已花) + '</b>（額度的 <b>' + w.已花比例 + '%</b>），還剩 <b>' + F(w.還能花) +
-      '</b>，這週還有 <b>' + w.剩幾天 + '</b> 天。';
+    $('lede').innerHTML = '我的錢包本週已花 <b>' + F(w.已花) + '</b>（額度的 <b>' + w.已花比例 + '%</b>），還剩 <b>' + F(w.還能花) +
+      '</b>；共同錢包本週花了 <b>' + F(w.共同已花) + '</b>。這週還有 <b>' + w.剩幾天 + '</b> 天。';
     $('wRange').textContent = md(w.週一) + ' 到 ' + md(w.週日) + '（週一到週日）';
     $('wSpent').textContent = F(w.已花); $('wBudget').textContent = F(w.額度);
     $('wBar').style.width = Math.min(100, w.已花比例) + '%';
     $('wBarWrap').classList.toggle('over', w.已花 > w.額度);
     $('wLeft').textContent = F(w.還能花); $('wLeft').classList.toggle('bad', w.還能花 < 0);
     $('wPerDay').textContent = F(w.每天還能花);
-    $('wMeal').textContent = F(w.餐費) + ' / ' + F(w.餐費額度); $('wMeal').classList.toggle('bad', w.餐費 > w.餐費額度);
-    $('wToday').textContent = F(w.今天餐費) + ' / ' + F(w.每天餐費); $('wToday').classList.toggle('bad', w.今天餐費 > w.每天餐費);
-    $('wOther').textContent = F(w.其他);
-    const wc = $('wCats'); wc.innerHTML = '';
-    if (w.其他類別.length) {
-      const max = Math.max(...w.其他類別.map((c) => c.金額)) || 1;
-      const box = document.createElement('div'); box.className = 'hbars';
-      for (const c of w.其他類別) {
-        const det = document.createElement('details');
-        const sum = document.createElement('summary'); sum.style.color = 'var(--fg)';
-        sum.append(hbar(c.類別, c.金額, max));
-        det.append(sum, itemList(c.項));
-        box.append(det);
-      }
-      wc.append(box);
-    }
+    $('wToday').textContent = F(w.今天);
+    $('wShared').textContent = F(w.共同已花);
+    catList($('wCats'), w.類別);
+    catList($('wSharedCats'), w.共同類別);
 
     if (weekIdx < 0 || weekIdx >= state.每週.length) weekIdx = state.每週.length - 1;
     drawWeek();
@@ -320,11 +317,12 @@ footer ul { padding-left: 18px; }
     rows($('sharedRows'), m.共同帳戶.map((r) => [r['共同帳戶名稱'], F(r['目前剩餘公積金'])]));
 
     const mo = state.本月;
-    $('moTitle').textContent = mo.月份; $('moTotal').textContent = F(mo.我的花費);
+    $('moTitle').textContent = mo.月份; $('moTotal').textContent = F(mo.我的花費); $('moBudget').textContent = F(mo.預算);
+    $('moTotal').classList.toggle('bad', mo.我的花費 > mo.預算);
     $('moFixed').textContent = F(mo.固定支出); $('moInc').textContent = F(mo.本月收入);
-    const mc = $('moCats'); mc.innerHTML = '';
-    const mmax = Math.max(1, ...mo.類別.map((c) => c.金額));
-    for (const c of mo.類別) mc.append(hbar(c.類別, c.金額, mmax, c.占比 + '%'));
+    $('moSIn').textContent = F(mo.共同匯入); $('moSOut').textContent = F(mo.共同支出);
+    const bars = (box, list) => { box.innerHTML = ''; const mx = Math.max(1, ...list.map((c) => c.金額)); for (const c of list) box.append(hbar(c.類別, c.金額, mx, c.占比 + '%')); };
+    bars($('moCats'), mo.我的類別); bars($('moSCats'), mo.共同類別);
 
     const i = state.分期;
     $('iMonth').textContent = F(i.每月分期); $('iBar').style.width = Math.min(100, i.已還比例) + '%';
@@ -336,6 +334,21 @@ footer ul { padding-left: 18px; }
     rows($('subRows'), s.近期.length ? s.近期.map((r) => [r.服務, md(r.下次續訂) + '（' + r.天數 + ' 天）', F(r.費用)]) : [['30 天內沒有續訂', '', '']], [false, false, true]);
 
     $('setup').hidden = true; $('app').hidden = false;
+  }
+
+  function catList(box, cats) {
+    box.innerHTML = '';
+    if (!cats.length) return;
+    const max = Math.max(...cats.map((c) => c.金額)) || 1;
+    const wrap = document.createElement('div'); wrap.className = 'hbars';
+    for (const c of cats) {
+      const det = document.createElement('details');
+      const sum = document.createElement('summary'); sum.style.color = 'var(--fg)';
+      sum.append(hbar(c.類別, c.金額, max));
+      det.append(sum, itemList(c.項));
+      wrap.append(det);
+    }
+    box.append(wrap);
   }
 
   function hbar(k, v, max, extra) {
@@ -353,7 +366,7 @@ footer ul { padding-left: 18px; }
     for (const x of items) {
       const li = document.createElement('li'); li.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:2px 0';
       const a = document.createElement('span'); a.textContent = md(x.日期) + ' ' + x.備註;
-      if (x.共同) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '共同½'; a.append(tg); }
+      if (x.錢包 === '共同') { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '共同' + (x.記帳人 === '老婆' ? '・老婆' : ''); a.append(tg); }
       const b = document.createElement('span'); b.textContent = F(x.金額); b.style.fontVariantNumeric = 'tabular-nums';
       li.append(a, b); ul.append(li);
     }
@@ -383,7 +396,7 @@ footer ul { padding-left: 18px; }
     const lab = document.createElement('span');
     lab.textContent = md(wk.週一) + ' 到 ' + md(wk.週日) + (isThis ? '（這週）' : '') + ' · 已花 ';
     const b = document.createElement('b'); b.textContent = F(wk.已花); if (wk.已花 > wk.額度) b.className = 'bad';
-    lab.append(b, document.createTextNode(' / ' + F(wk.額度)));
+    lab.append(b, document.createTextNode(' / ' + F(wk.額度) + '　共同 ' + F(wk.共同)));
     $('wkLabel').append(lab);
     $('prevW').disabled = weekIdx === 0; $('nextW').disabled = isThis;
 
@@ -392,7 +405,7 @@ footer ul { padding-left: 18px; }
     const svg = $('chart'); svg.innerHTML = '';
     const W = 350, H = 190, top = 14, bottom = 22, left = 4, right = 4;
     const perDay = wk.額度 / 7;
-    const max = Math.max(perDay * 1.25, ...days.map((d) => d.合計)) || 1;
+    const max = Math.max(perDay * 1.25, ...days.map((d) => d.我 + d.共同)) || 1;
     const y = (v) => H - bottom - (v / max) * (H - top - bottom);
     const slot = (W - left - right) / 7, bw = slot * 0.58;
     const NS = 'http://www.w3.org/2000/svg';
@@ -401,30 +414,30 @@ footer ul { padding-left: 18px; }
       const x = left + slot * i + (slot - bw) / 2;
       const g = el('g', { class: 'col' });
       g.append(el('rect', { x: left + slot * i, y: 0, width: slot, height: H, fill: i === dayIdx ? 'var(--track)' : 'transparent', rx: 8 }));
-      const hm = (d.餐費 / max) * (H - top - bottom), ho = (d.其他 / max) * (H - top - bottom);
-      if (d.餐費 > 0) g.append(el('rect', { x, y: y(d.餐費), width: bw, height: Math.max(1, hm), fill: 'var(--meal)', rx: 3 }));
-      if (d.其他 > 0) g.append(el('rect', { x, y: y(d.合計), width: bw, height: Math.max(1, ho), fill: 'var(--other)', rx: 3 }));
+      const hm = (d.我 / max) * (H - top - bottom), hs = (d.共同 / max) * (H - top - bottom);
+      if (d.我 > 0) g.append(el('rect', { x, y: y(d.我), width: bw, height: Math.max(1, hm), fill: 'var(--other)', rx: 3 }));
+      if (d.共同 > 0) g.append(el('rect', { x, y: y(d.我 + d.共同), width: bw, height: Math.max(1, hs), fill: 'var(--meal)', rx: 3 }));
       const t = el('text', { x: left + slot * i + slot / 2, y: H - 6, 'text-anchor': 'middle' });
       t.textContent = d.星期 + (d.日期 === state.today ? '•' : '');
       g.append(t);
-      if (d.合計 > 0) {
-        const v = el('text', { x: left + slot * i + slot / 2, y: y(d.合計) - 4, 'text-anchor': 'middle' });
-        v.textContent = F(d.合計); g.append(v);
+      if (d.我 + d.共同 > 0) {
+        const v = el('text', { x: left + slot * i + slot / 2, y: y(d.我 + d.共同) - 4, 'text-anchor': 'middle' });
+        v.textContent = F(d.我); g.append(v);
       }
       g.addEventListener('click', () => { dayIdx = i; drawWeek(); });
       svg.append(g);
     });
     svg.append(el('line', { x1: left, x2: W - right, y1: y(perDay), y2: y(perDay), stroke: 'var(--muted)', 'stroke-dasharray': '4 4', 'stroke-width': 1 }));
-    svg.setAttribute('aria-label', days.map((d) => '週' + d.星期 + ' ' + F(d.合計)).join('，'));
+    svg.setAttribute('aria-label', days.map((d) => '週' + d.星期 + ' 我的 ' + F(d.我) + ' 共同 ' + F(d.共同)).join('，'));
 
     const d = days[dayIdx];
     const box = $('dayItems'); box.innerHTML = '';
     const h = document.createElement('h3');
     const a = document.createElement('span'); a.textContent = md(d.日期) + ' 週' + d.星期;
-    const s = document.createElement('span'); s.textContent = '餐費 ' + F(d.餐費) + ' · 其他 ' + F(d.其他);
+    const s = document.createElement('span'); s.textContent = '我的 ' + F(d.我) + ' · 共同 ' + F(d.共同);
     s.style.fontWeight = '400'; s.style.color = 'var(--muted)';
     h.append(a, s); box.append(h);
-    if (!d.項.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '這天沒有算進額度的花費。'; box.append(p); }
+    if (!d.項.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '這天沒有花費紀錄。'; box.append(p); }
     else box.append(itemList(d.項));
   }
 
