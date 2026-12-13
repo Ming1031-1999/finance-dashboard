@@ -77,6 +77,18 @@ button.primary { background: var(--accent); color: #fff; font-size: 15px; paddin
 .dayitems ul { list-style: none; padding: 0; margin: 0; }
 .dayitems li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .dayitems li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pie { position: relative; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.pie svg { width: 150px; height: 150px; flex: none; touch-action: manipulation; }
+.pie svg path { cursor: pointer; transition: opacity .15s; stroke: var(--card); stroke-width: 2; }
+.pie svg.hl path { opacity: .35; } .pie svg.hl path.on { opacity: 1; }
+.pie .pc { fill: var(--fg); font-size: 15px; font-weight: 600; } .pie .ps { fill: var(--muted); font-size: 10px; }
+.pie ul { list-style: none; padding: 0; margin: 0; flex: 1; min-width: 150px; display: grid; gap: 4px; font-size: 13px; }
+.pie li { display: grid; grid-template-columns: 12px 1fr auto; gap: 6px; align-items: center; cursor: pointer; border-radius: 6px; padding: 2px 4px; }
+.pie li.on { background: var(--track); }
+.pie li i { width: 10px; height: 10px; border-radius: 3px; }
+.pie li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pie .ptip { position: absolute; z-index: 3; pointer-events: none; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(0,0,0,.15); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.pie .ptip b { font-variant-numeric: tabular-nums; }
 .tag { font-size: 11px; color: var(--accent); margin-left: 4px; }
 .pill { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--track); color: var(--muted); margin-left: 6px; }
 #setup { max-width: 440px; margin: 12vh auto 0; }
@@ -166,13 +178,13 @@ footer ul { padding-left: 18px; }
           <dt>其中固定支出</dt><dd id="moFixed">—</dd>
           <dt>本月收入（不含代墊還款）</dt><dd id="moInc">—</dd>
         </dl>
-        <div class="hbars" id="moCats"></div>
+        <div class="pie" id="moCats"></div>
         <p class="sub" style="margin-top:18px">共同錢包（以實際匯入計算）</p>
         <dl class="kv">
           <dt>本月匯入</dt><dd id="moSIn">—</dd>
           <dt>本月共同支出</dt><dd id="moSOut">—</dd>
         </dl>
-        <div class="hbars" id="moSCats"></div>
+        <div class="pie" id="moSCats"></div>
       </section>
 
       <section class="card">
@@ -213,7 +225,8 @@ footer ul { padding-left: 18px; }
   </main>
 </div>
 
-<script src="calc.js?v=3"></script>
+<script src="calc.js?v=4"></script>
+<script src="pie.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -321,8 +334,7 @@ footer ul { padding-left: 18px; }
     $('moTotal').classList.toggle('bad', mo.我的花費 > mo.預算);
     $('moFixed').textContent = F(mo.固定支出); $('moInc').textContent = F(mo.本月收入);
     $('moSIn').textContent = F(mo.共同匯入); $('moSOut').textContent = F(mo.共同支出);
-    const bars = (box, list) => { box.innerHTML = ''; const mx = Math.max(1, ...list.map((c) => c.金額)); for (const c of list) box.append(hbar(c.類別, c.金額, mx, c.占比 + '%')); };
-    bars($('moCats'), mo.我的類別); bars($('moSCats'), mo.共同類別);
+    window.fdPie($('moCats'), mo.我的類別, '我的錢包', F); window.fdPie($('moSCats'), mo.共同類別, '共同錢包', F);
 
     const i = state.分期;
     $('iMonth').textContent = F(i.每月分期); $('iBar').style.width = Math.min(100, i.已還比例) + '%';
