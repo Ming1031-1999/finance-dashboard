@@ -139,8 +139,9 @@ footer ul { padding-left: 18px; }
         <p class="note">私帳的花費，每月 15,866 換算成每週。不算油錢、eTag、訂閱、房租水電電信、代墊和轉進共同帳的錢。</p>
         <h2 style="margin-top:18px">共同錢包・本週</h2>
         <div class="big" style="font-size:24px"><span id="wShared">—</span></div>
+        <p class="sub" id="wSharedSplit"></p>
         <div id="wSharedCats"></div>
-        <p class="note">共同帳的所有支出，全額計算，不分誰花的。</p>
+        <p class="note">共同帳的所有支出，全額計算。「我個人」是 J 欄標了「汯洺」的花費，已包含在每半月撥入的錢裡，不會再算進我的錢包。</p>
       </section>
 
       <section class="card">
@@ -180,13 +181,16 @@ footer ul { padding-left: 18px; }
         <div class="big"><span id="moTotal">—</span> <small>/ <span id="moBudget">—</span></small></div>
         <dl class="kv">
           <dt>其中固定支出</dt><dd id="moFixed">—</dd>
-          <dt>本月收入（不含代墊還款）</dt><dd id="moInc">—</dd>
+          <dt>本月收入（不含還款）</dt><dd id="moInc">—</dd>
         </dl>
         <div class="pie" id="moCats"></div>
         <p class="sub" style="margin-top:18px">共同錢包（以實際匯入計算）</p>
         <dl class="kv">
           <dt>本月匯入</dt><dd id="moSIn">—</dd>
           <dt>本月共同支出</dt><dd id="moSOut">—</dd>
+          <dt>　家用</dt><dd id="moSHome">—</dd>
+          <dt>　我個人</dt><dd id="moSMine">—</dd>
+          <dt id="moSBackT" hidden>　我個人的部分，別人已還</dt><dd id="moSBack" hidden>—</dd>
         </dl>
         <div class="pie" id="moSCats"></div>
       </section>
@@ -216,7 +220,9 @@ footer ul { padding-left: 18px; }
       <details>
         <summary>這些數字怎麼算</summary>
         <ul>
-          <li>分成兩個錢包：「我的錢包」是私帳的花費，每月預算 15,866（每週 = 15,866 × 7 ÷ 31）；「共同錢包」是共同帳的所有支出，全額計算，不分誰花的。</li>
+          <li>分成兩個錢包：「我的錢包」是私帳的花費，每月預算 15,866（每週 = 15,866 × 7 ÷ 31）；「共同錢包」是共同帳的所有支出，全額計算。</li>
+          <li>共同帳 J 欄標「汯洺」的支出算「我個人」，其他算「家用」。這些錢已包含在每半月撥入共同帳的錢裡，所以只列出來看，不會從我的錢包再扣一次。</li>
+          <li>備註有「還款」「還錢」的收入，是別人還的錢，不算進本月收入，也不算共同錢包的匯入。</li>
           <li>我的錢包不算：油錢、eTag、過路費、訂閱、房租、水電、電信（看備註判斷），以及類別是「代墊」「轉入共同帳戶」的私帳紀錄。</li>
           <li>共同錢包的可用金額是共同帳戶加共同現金的實際餘額；每次匯錢進共同帳都要記一筆，本月匯入才會準。</li>
           <li>代墊的錢在共同帳記成「汯洺代墊」，算進共同錢包。</li>
@@ -229,7 +235,7 @@ footer ul { padding-left: 18px; }
   </main>
 </div>
 
-<script src="calc.js?v=4"></script>
+<script src="calc.js?v=5"></script>
 <script src="pie.js?v=1"></script>
 <script>
 (function () {
@@ -318,6 +324,7 @@ footer ul { padding-left: 18px; }
     $('wPerDay').textContent = F(w.每天還能花);
     $('wToday').textContent = F(w.今天);
     $('wShared').textContent = F(w.共同已花);
+    $('wSharedSplit').textContent = '家用 ' + F(w.共同已花 - w.共同個人) + ' · 我個人 ' + F(w.共同個人);
     catList($('wCats'), w.類別);
     catList($('wSharedCats'), w.共同類別);
 
@@ -338,6 +345,8 @@ footer ul { padding-left: 18px; }
     $('moTotal').classList.toggle('bad', mo.我的花費 > mo.預算);
     $('moFixed').textContent = F(mo.固定支出); $('moInc').textContent = F(mo.本月收入);
     $('moSIn').textContent = F(mo.共同匯入); $('moSOut').textContent = F(mo.共同支出);
+    $('moSHome').textContent = F(mo.共同家用); $('moSMine').textContent = F(mo.共同個人);
+    $('moSBackT').hidden = $('moSBack').hidden = !mo.個人已還; $('moSBack').textContent = F(mo.個人已還);
     window.fdPie($('moCats'), mo.我的類別, '我的錢包', F); window.fdPie($('moSCats'), mo.共同類別, '共同錢包', F);
 
     const i = state.分期;
@@ -382,7 +391,7 @@ footer ul { padding-left: 18px; }
     for (const x of items) {
       const li = document.createElement('li'); li.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:2px 0';
       const a = document.createElement('span'); a.textContent = md(x.日期) + ' ' + x.備註;
-      if (x.錢包 === '共同') { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '共同' + (x.記帳人 === '老婆' ? '・老婆' : ''); a.append(tg); }
+      if (x.錢包 === '共同') { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '共同' + (x.個人 ? '・我個人' : x.記帳人 === '老婆' ? '・老婆' : ''); a.append(tg); }
       const b = document.createElement('span'); b.textContent = F(x.金額); b.style.fontVariantNumeric = 'tabular-nums';
       li.append(a, b); ul.append(li);
     }

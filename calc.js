@@ -10,6 +10,9 @@
     // 私帳備註裡出現這些字的支出算「固定支出」，不算進我的每週額度
     固定支出: /加油|eTag|ETC|過路|訂閱|Claude|YouTube|Netflix|iCloud|Spotify|房租|租金|水費|電費|水電|瓦斯|電信|手機/i,
     不算花費的私帳類別: ['代墊', '轉入共同帳戶'], // 這些是錢搬家，不是花掉
+    個人標記欄: 9,       // 共同帳本 J 欄（從 0 數起是 9）：寫了名字的，是用共同的錢付、但只花在我身上
+    個人標記: '汯洺',
+    還款: /還款|還錢/,   // 備註有這些字的收入是別人還我的錢，不算收入
     代墊帳戶: '汯洺代墊', // 共同帳本裡代表「我先墊、還沒還」的帳戶
   };
   const 我的每週額度 = () => Math.round(CONFIG.我的每月預算 * 7 / 31);
@@ -41,10 +44,19 @@
     return rows;
   }
 
+  // 共同帳本的 J 欄沒有標題也讀得到
+  function 加個人標記欄(values) {
+    if (!values || !values.length) return values;
+    const head = values[0].slice();
+    while (head.length < CONFIG.個人標記欄) head.push('');
+    head[CONFIG.個人標記欄] = '個人標記';
+    return [head, ...values.slice(1)];
+  }
+
   function parse(data) {
     return {
       私帳: table(data.p_ledger, '紀錄時間', ['金額']),
-      共同: table(data.s_ledger, '紀錄時間', ['金額']),
+      共同: table(加個人標記欄(data.s_ledger), '紀錄時間', ['金額']),
       帳戶: table(data.p_assets, '帳戶名稱', ['初始餘額', '累積收入/轉入', '累積支出/轉出', '目前及時餘額']),
       信用卡: table(data.p_cards, '信用卡名稱', ['初始未繳金額', '本期新增刷卡', '累積已繳卡費', '目前待繳卡費']),
       共同帳戶: table(data.s_assets, '共同帳戶名稱', ['初始餘額', '累積撥入/收入', '累積支出/轉出', '目前剩餘公積金']),
@@ -55,11 +67,13 @@
 
   const 不算花費 = (r) => CONFIG.不算花費的私帳類別.includes(String(r['消費類別'] || '').trim());
   const 是固定 = (r) => CONFIG.固定支出.test(String(r['備註'] || ''));
+  const 是我個人 = (r) => String(r['個人標記'] || '').trim() === CONFIG.個人標記;
+  const 是還款 = (r) => r['消費類別'] === '代墊還款' || CONFIG.還款.test(String(r['備註'] || ''));
   const 備註 = (r) => String(r['備註'] || '').trim() || '（沒寫備註）';
 
   // 每一筆花費，分成兩個錢包：
   //   我：私帳支出（不算代墊、轉入共同帳戶、固定支出）
-  //   共同：共同帳的所有支出，全額，不分誰
+  //   共同：共同帳的所有支出，全額；其中 J 欄標了我名字的，另外註記「個人」
   function 花費明細(d) {
     const out = [];
     for (const r of d.私帳) {
@@ -70,7 +84,7 @@
     for (const r of d.共同) {
       const dd = day(r['紀錄時間']);
       if (!dd || r['交易類型'] !== '支出') continue;
-      out.push({ 日期: dd, 錢包: '共同', 類別: r['消費類別'] || '未分類', 備註: 備註(r), 金額: r['金額'], 記帳人: r['記帳人'] || '' });
+      out.push({ 日期: dd, 錢包: '共同', 類別: r['消費類別'] || '未分類', 備註: 備註(r), 金額: r['金額'], 記帳人: r['記帳人'] || '', 個人: 是我個人(r) });
     }
     return out;
   }
@@ -97,7 +111,8 @@
       已花比例: Math.round(已花 / 額度 * 1000) / 10,
       剩幾天, 每天還能花: Math.max(0, Math.round((額度 - 已花) / 剩幾天)),
       今天: Math.round(我.filter((x) => x.日期 === today).reduce((a, x) => a + x.金額, 0)),
-      類別: 加總類別(我), 共同已花, 共同類別: 加總類別(共),
+      類別: 加總類別(我), 共同已花,
+      共同個人: Math.round(共.filter((x) => x.個人).reduce((a, x) => a + x.金額, 0)), 共同類別: 加總類別(共),
     };
   }
 
@@ -139,11 +154,11 @@
   function 本月(d, today) {
     const 月 = today.slice(0, 7);
     const 在本月 = (r) => day(r['紀錄時間']).slice(0, 7) === 月;
-    let 我 = 0, 固定 = 0, 收入 = 0, 共同支出 = 0, 共同匯入 = 0;
+    let 我 = 0, 固定 = 0, 收入 = 0, 共同支出 = 0, 共同匯入 = 0, 共同個人 = 0, 個人已還 = 0;
     const 我項 = [], 共項 = [];
     for (const r of d.私帳) {
       if (!在本月(r)) continue;
-      if (r['交易類型'] === '收入' && r['消費類別'] !== '代墊還款') 收入 += r['金額'];
+      if (r['交易類型'] === '收入' && !是還款(r)) 收入 += r['金額'];
       if (r['交易類型'] !== '支出' || 不算花費(r)) continue;
       我 += r['金額'];
       if (是固定(r)) 固定 += r['金額'];
@@ -151,17 +166,21 @@
     }
     for (const r of d.共同) {
       if (!在本月(r)) continue;
-      // 匯入只算類別或備註有「撥入」「匯入」的收入，退款之類的不算
-      if (r['交易類型'] === '收入' && /撥入|匯入/.test(String(r['消費類別'] || '') + String(r['備註'] || ''))) 共同匯入 += r['金額'];
+      if (r['交易類型'] === '收入' && 是我個人(r) && 是還款(r)) 個人已還 += r['金額'];
+      // 匯入只算類別或備註有「撥入」「匯入」的收入，退款、還款之類的不算
+      if (r['交易類型'] === '收入' && !是還款(r) && /撥入|匯入/.test(String(r['消費類別'] || '') + String(r['備註'] || ''))) 共同匯入 += r['金額'];
       if (r['交易類型'] !== '支出') continue;
       共同支出 += r['金額'];
+      if (是我個人(r)) 共同個人 += r['金額'];
       共項.push({ 類別: r['消費類別'] || '未分類', 金額: r['金額'] });
     }
     const pct = (list) => { const 總 = list.reduce((a, c) => a + c.金額, 0) || 1; return list.map((c) => ({ ...c, 占比: Math.round(c.金額 / 總 * 1000) / 10 })); };
     return {
       月份: Number(月.slice(5)), 我的花費: Math.round(我), 固定支出: Math.round(固定), 本月收入: Math.round(收入),
       預算: CONFIG.我的每月預算, 我的類別: pct(加總類別(我項)),
-      共同支出: Math.round(共同支出), 共同匯入: Math.round(共同匯入), 共同類別: pct(加總類別(共項)),
+      共同支出: Math.round(共同支出), 共同匯入: Math.round(共同匯入),
+      共同個人: Math.round(共同個人), 共同家用: Math.round(共同支出 - 共同個人), 個人已還: Math.round(個人已還),
+      共同類別: pct(加總類別(共項)),
     };
   }
 
